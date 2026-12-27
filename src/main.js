@@ -1,3 +1,4 @@
+import { bindJoystick } from './joystick.js';
 import { stairHeight } from './district.js';
 import { boulevardRoute, cruiseController } from './boulevard.js';
 import { carSpec } from './fleet.js';
@@ -70,6 +71,12 @@ function nearPassage(x,z){
   return x > -551 && x < -435 && Math.abs(z - 288.6 + .088*(x+482)) < 12.5;
 }
 const keys = new Set();
+const stick=bindJoystick($('joystick'));
+function resetInput(){
+  keys.clear();
+  stick.reset();
+  pointer=null;
+}
 let data, scene, world, renderer, camera, orbit, activity, map, miniMap, renderEffects, budget;
 let backend = 'unknown';
 let lastPins = 0, miniView = null;
@@ -229,7 +236,7 @@ function enter(requestedMode, point, lookAt, keepHeading = false) {
   resetPhysics();
   activity.stopTraffic();
   state.mode = mode;
-  keys.clear();
+  resetInput();
   if (mode === 'car') {
     loadPhysics();
     activity.changeCar(chosen);
@@ -327,7 +334,7 @@ function updateMotion(dt) {
   if (['train', 'shuttle'].includes(mode)) {
     const track = mode === 'train' ? activity.trainTrack : activity.shuttleTrack;
     const rate = mode === 'train' ? 17 : 10;
-    if (!keys.has('s') && !keys.has('arrowdown')) user.transit = (user.transit + rate / track.getLength() * dt) % 2;
+    if (stick.forward>=0 && !keys.has('s') && !keys.has('arrowdown')) user.transit = (user.transit + rate / track.getLength() * dt) % 2;
     const direction = user.transit > 1 ? -1 : 1;
     const progress = direction < 0 ? 2 - user.transit : user.transit;
     const position = track.getPoint(progress), tangent = track.getTangent(progress);
@@ -341,23 +348,25 @@ function updateMotion(dt) {
   const down = +(keys.has('s') || keys.has('arrowdown'));
   const left = +(keys.has('a') || keys.has('arrowleft'));
   const right = +(keys.has('d') || keys.has('arrowright'));
-  const longitudinal = up - down;
-  const lateral = right - left;
+  const longitudinal = up-down || stick.forward;
+  const lateral = right-left || (mode==='car' ? stick.right*(.55+.45*Math.abs(stick.right)) : stick.right);
   const shift = keys.has('shift');
   const jump = keys.has(' ');
   if (mode === 'car') return updateDrive(dt, longitudinal, lateral, jump || shift);
   const speeds = { walk: 4.3, roof: 4.1, skate: 9, fly: 24, wing: 15, boat: 10 };
   const maxSpeed = speeds[mode] * (shift && !['boat', 'fly', 'wing'].includes(mode) ? 1.85 : 1);
   const steer = ['boat', 'skate'].includes(mode);
+  const magnitude=Math.hypot(longitudinal,lateral);
+  const moveSpeed=maxSpeed/Math.max(1,magnitude);
   if (steer) {
     user.speed = T.MathUtils.lerp(user.speed, longitudinal * maxSpeed, 1 - Math.exp(-dt * (shift ? 10 : 2.5)));
     if (shift) user.speed *= Math.exp(-dt * 8);
     user.yaw -= lateral * dt * (mode === 'skate' ? 1.85 : 1.10);
   } else {
-    user.speed = (longitudinal || lateral ? maxSpeed : 0);
+    user.speed = magnitude*moveSpeed;
   }
-  const factor = steer ? user.speed : longitudinal * maxSpeed / (longitudinal && lateral ? Math.SQRT2 : 1);
-  const stride = steer ? 0 : lateral * maxSpeed / (longitudinal && lateral ? Math.SQRT2 : 1);
+  const factor = steer ? user.speed : longitudinal * moveSpeed;
+  const stride = steer ? 0 : lateral * moveSpeed;
   const [minX, minZ, maxX, maxZ] = data.bounds;
   const x = T.MathUtils.clamp(user.x + (-Math.sin(user.yaw) * factor + Math.cos(user.yaw) * stride) * dt, minX + 16, maxX - 16);
   const z = T.MathUtils.clamp(user.z + (-Math.cos(user.yaw) * factor - Math.sin(user.yaw) * stride) * dt, minZ + 16, maxZ - 16);
@@ -496,7 +505,7 @@ function updatePins() {
 }
 
 function toggleMap(show = !state.map) {
-  keys.clear();
+  resetInput();
   state.map = show;
   if(show)audio.pause();
   if (!renderer) { state.map = true; $('close-map').hidden = true; }
@@ -515,6 +524,7 @@ function toggleSidebar(show = !app.classList.contains('sidebar-open')) {
 }
 
 function toggleMenu(show = !state.menu) {
+  if(show)stick.reset();
   state.menu = show;
   menu.hidden = !show;
   $('more').setAttribute('aria-expanded', show);
@@ -548,6 +558,7 @@ function renderHud() {
     train: 'S остановка   Мышь обзор   G выйти', shuttle: 'S остановка   Мышь обзор   G выйти',
   };
   $('walk-help').textContent = hints[state.mode] || 'WASD движение   Мышь обзор   G пешком   M карта';
+  if(!walking || state.clean || state.photo)stick.reset();
   $('mobile-controls').hidden = !walking;
   const inCar = state.mode === 'car';
   const up = document.querySelector('[data-key=" "]');
@@ -1347,7 +1358,7 @@ function startTraffic(){
   car.exterior=true;
   updateUserCamera();
   renderHud();
-  notify('Удерживайте W, чтобы догнать MINI');
+  notify($('joystick').offsetWidth?'Потяните джойстик вверх, чтобы догнать MINI':'Удерживайте W, чтобы догнать MINI');
 }
 
 function startPassage(eastbound=false) {
@@ -1455,9 +1466,9 @@ function bindInput() {
   }
   window.addEventListener('keydown', instrumentKeys);
   window.addEventListener('keyup', event => keys.delete(inputKey(event)));
-  window.addEventListener('blur', () => keys.clear());
+  window.addEventListener('blur', resetInput);
   window.addEventListener('pagehide', savePosition);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) {resetInput(); savePosition();} });
 
   mount.addEventListener('pointerdown', event => {
     if (!renderer) return;
@@ -1579,7 +1590,7 @@ async function init() {
   const surfaces = await loadSurfaces(renderer, backend);
   world = makeWorld(scene, data, surfaces, backend);
   activity = makeActivity(scene, data, backend === 'software', world.envMap);
-  setupGarage(activity.makeCar, audio, () => chosen, () => { keys.clear(); pointer=null; }, (spec,route) => {
+  setupGarage(activity.makeCar, audio, () => chosen, resetInput, (spec,route) => {
     if (spec!==chosen) {
       chosen=spec;
       try { localStorage.setItem('skolkovo-vehicle',chosen.id); } catch { /* Storage disabled. */ }

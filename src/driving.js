@@ -12,7 +12,7 @@ export function stepCar(car, dt, throttle, steer, handbrake, loose, wet) {
   const grip = (loose ? .62 : 1) * (wet ? .77 : 1);
   const braking = throttle * car.speed < 0;
   const initial = car.speed;
-  if (handbrake || braking) car.speed = approach(initial, 0, dt * grip * (handbrake ? 10 : 8.4));
+  if (handbrake || braking) car.speed = approach(initial, 0, dt * grip * (handbrake ? 10 : 8.4 * Math.abs(throttle)));
   else if (throttle) {
     const acceleration = throttle > 0 ? car.spec.acceleration : 3;
     car.speed += throttle * acceleration * grip * Math.max(0, 1 - speed / (throttle > 0 ? car.spec.top : 8)) * dt;
