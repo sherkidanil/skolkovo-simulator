@@ -1,5 +1,5 @@
 Записи двигателей • Сколково
-Фрагменты обработаны для игры. Применены фильтрация, выравнивание громкости и высоты тона, склейка для циклического воспроизведения. Формат WAV, моно, 24 кГц.
+Фрагменты обработаны для игры. Применены фильтрация, выравнивание громкости и высоты тона, усреднение рабочих циклов двигателя и восстановление шумовой составляющей со случайной фазой для плавного звучания. Формат WAV, моно, 24 кГц.
 
 m3 — BMW M3 (G80) Competition with Fi Exhaust - engine and exhaust sound (YouTube qv a5bJeFPg).opus
 FiExhaust (YouTube)
@@ -31,7 +31,7 @@ YouTube: True Sporty Nature: M Car Sound for BMW G80 M3 w/ Valvetronic Fi EXHAUS
 https://commons.wikimedia.org/wiki/File:BMW_M3_with_Fi_Exhaust_-_engine_and_exhaust_sound_(YouTube_ORJ68Rs1OSI).opus
 CC BY 3.0 • https://creativecommons.org/licenses/by/3.0/
 f80-idle.wav • 27.86–28.31 с
-f80-load.wav • 54.38–56.28 с
+f80-load.wav • 55.94–56.46 с
 
 911 — Porsche Carrera GTS with Fi Exhaust - engine and exhaust sound (YouTube RUVZVTWJZQE).opus
 FiExhaust (YouTube)

@@ -7,7 +7,7 @@ export function ambience() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     context = new Audio();
-    const buffer = context.createBuffer(1, context.sampleRate * 3, context.sampleRate);
+    const buffer = context.createBuffer(1, context.sampleRate * 16, context.sampleRate);
     const samples = buffer.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
     wind = context.createBufferSource(); wind.buffer = buffer; wind.loop = true;

@@ -20,7 +20,7 @@ export function engineSound(context) {
   filter.connect(context.destination);
   let active, layers=[];
   async function decode(id,tag){
-    const response=await fetch(import.meta.env.BASE_URL+'audio/'+id+'-'+tag+'.wav');
+    const response=await fetch(import.meta.env.BASE_URL+'audio/'+id+'-'+tag+'.wav?v=2');
     if(!response.ok)throw new Error(response.statusText);
     return context.decodeAudioData(await response.arrayBuffer());
   }
@@ -39,13 +39,14 @@ export function engineSound(context) {
     if(!cache.has(id))cache.set(id,Promise.all(['idle','load'].map(tag=>decode(id,tag))));
     cache.get(id).then(buffers=>{
       if(active!==request)return;
-      layers=buffers.map(buffer=>{
+      layers=buffers.map((buffer,index)=>{
         const source=context.createBufferSource(), amp=context.createGain();
         source.buffer=buffer;
         source.loop=true;
+        source.playbackRate.value=index===0?profiles[id][1]:.48;
         amp.gain.value=0;
         source.connect(amp).connect(filter);
-        source.start();
+        source.start(0,Math.random()*buffer.duration);
         return {source,gain:amp.gain};
       });
     }).catch(error=>{
@@ -63,8 +64,8 @@ export function engineSound(context) {
     filter.frequency.setTargetAtTime((exterior?3250:850)+(accelerating?rpm*.48:rpm*.13),t,.08);
     idle.source.playbackRate.setTargetAtTime(idleRate*Math.min(2.15,Math.pow(rpm/850,.8)),t,.045);
     load.source.playbackRate.setTargetAtTime(Math.max(.48,Math.min(2.35,rpm/loadRPM)),t,.04);
-    idle.gain.setTargetAtTime(level*.53*Math.cos(blend*Math.PI/2),t,.055);
-    load.gain.setTargetAtTime(level*(accelerating?1:.52)*Math.sin(blend*Math.PI/2),t,.065);
+    idle.gain.setTargetAtTime(level*.36*Math.cos(blend*Math.PI/2),t,.09);
+    load.gain.setTargetAtTime(level*(accelerating ? .86 : .43)*Math.sin(blend*Math.PI/2),t,.1);
   }
   return {update,stop};
 }
