@@ -10,9 +10,10 @@ function axle(root, front, x, y, z) {
   return wheel;
 }
 
-export async function loadCar(spec,envMap) {
+export async function loadCar(spec,envMap,compact=false) {
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const {scene:body}=await loader.loadAsync(import.meta.env.BASE_URL+'models/'+spec.id+'.glb');
+  const path=compact?'models/traffic/':'models/';
+  const {scene:body}=await loader.loadAsync(import.meta.env.BASE_URL+path+spec.id+'.glb');
   const root=new T.Group();
   root.add(body);
   for(const name of ['frontL','frontR','rearL','rearR']){
@@ -22,7 +23,7 @@ export async function loadCar(spec,envMap) {
   }
   root.traverse(mesh=>{
     if(!mesh.isMesh)return;
-    mesh.castShadow=true;
+    mesh.castShadow=!compact;
     const mat=mesh.material;
     mat.envMap=envMap;
     mat.envMapIntensity=1.05;

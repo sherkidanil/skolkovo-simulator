@@ -1,5 +1,5 @@
 import { fleet } from './fleet.js';
-import { createFleet } from './vehicles.js';
+import { createFleet, carLibrary, trafficModels } from './vehicles.js';
 import * as T from 'three';
 import { insideCampus } from './campus.js';
 
@@ -31,13 +31,13 @@ function vehicle(mode, color) {
     }
     return group;
   }
-  const train = mode === 'train', bus = mode === 'shuttle';
-  const width = train ? 2.9 : bus ? 2.45 : 1.85;
-  const span = train ? 14 : bus ? 7.5 : 4.35;
+  const train = mode === 'train';
+  const width = train ? 2.9 : 2.45;
+  const span = train ? 14 : 7.5;
   const base = train ? 1 : .54;
   box(group, paint, width, train ? .9 : .62, span, 0, base, 0);
-  box(group, windowPaint, width * .90, train ? 1.65 : bus ? 1.35 : .64, span * (bus || train ? .94 : .61), 0, base + (train ? 1.20 : bus ? .87 : .60), .2);
-  box(group, paint, width * .92, .13, span * (bus || train ? .94 : .60), 0, base + (train ? 2.03 : bus ? 1.56 : .94), .2);
+  box(group, windowPaint, width * .90, train ? 1.65 : 1.35, span * .94, 0, base + (train ? 1.20 : .87), .2);
+  box(group, paint, width * .92, .13, span * .94, 0, base + (train ? 2.03 : 1.56), .2);
   for (const side of [-1, 1]) {
     box(group, lamp, .30, .18, .12, side * width * .35, base + .15, -span * .50);
     for (const end of [-1, 1]) box(group, tire, .24, .60, .65, side * width * .49, .35, end * span * .32);
@@ -77,9 +77,15 @@ function pathCurve(points) {
   return curve;
 }
 
-export function makeActivity(scene, data, software, envMap, selected) {
-  const makeCar=createFleet(envMap,software,true);
-  const trafficCars=createFleet(null,true);
+export function makeActivity(scene, data, software, envMap) {
+  const loadAsset=carLibrary(envMap);
+  const makeCar=createFleet(envMap,software,loadAsset);
+  const updateModel=trafficModels(loadAsset,software);
+  function roadCar(spec,curve,bias){
+    const group=new T.Group();
+    scene.add(group);
+    return {group,spec,curve,bias};
+  }
   const paths = data.roads.filter(([width, line, bridge]) => !bridge && width < 3 && line.length > 3);
   const streets = data.roads.filter(([width, line, bridge]) => !bridge && width >= 4.5 && line.length > 3 && !line.some(([x,z]) => insideCampus(x,z)));
   const center = ([, points]) => points.some(([x, z]) => Math.hypot(x, z) < 750);
@@ -88,8 +94,7 @@ export function makeActivity(scene, data, software, envMap, selected) {
     return { ...person, curve: pathCurve(line), bias: i * .193 };
   });
   const traffic = streets.filter(([, , , name]) => name !== 'Большой бульвар').filter(center).filter((_, i) => i % 4 === 0).slice(0, 16).map(([, line], i) => {
-    const group = trafficCars(fleet[i%fleet.length]); scene.add(group);
-    return { group, spec:fleet[i%fleet.length], curve: pathCurve(line), bias: i * .163 };
+    return roadCar(fleet[i%fleet.length],pathCurve(line),i*.163);
   });
   if (!software) {
     for (const [, line] of paths.filter(([, p]) => p.length > 18 && p.some(([x,z]) => Math.hypot(x-365, z+142) < 105))) {
@@ -105,13 +110,13 @@ export function makeActivity(scene, data, software, envMap, selected) {
     const curve = pathCurve(line);
     const count=software?1:4;
     for (let i = 0; i < count; i++) {
-      const group = trafficCars(fleet[i]); scene.add(group);
-      traffic.push({ group, spec:fleet[i], curve, bias: (i + .19) / count, boulevard: true });
+      const spec=fleet[traffic.length%fleet.length];
+      traffic.push({...roadCar(spec,curve,(i+.19)/count),boulevard:true});
     }
   }
   let currentCar;
   const transport = Object.fromEntries(['boat', 'car', 'shuttle', 'train'].map((type, index) => {
-    const group = type === 'car' ? trafficCars(selected) : vehicle(type,palette[index]);
+    const group = type === 'car' ? new T.Group() : vehicle(type,palette[index]);
     scene.add(group); group.visible = false;
     return [type, group];
   }));
@@ -136,14 +141,12 @@ export function makeActivity(scene, data, software, envMap, selected) {
   });
   bridge.visible = false; scene.add(bridge);
   const regularCount=traffic.length;
-  for(const [i,color] of ['#454e4d','#728b72','#454e4d'].entries()){
-    const group=vehicle('car',color);
-    scene.add(group);
-    traffic.push({group,spec:{length:4.35,width:1.85},convoy:true,curve:shuttleTrack,bias:i*.024});
+  for(const [i,spec] of [fleet[5],fleet[2],fleet[5]].entries()){
+    traffic.push({...roadCar(spec,shuttleTrack,i*.024),convoy:true});
   }
   // A repeatable rolling start on the straight stretch by Skoltech.
-  const lead={bias:0,group:trafficCars(fleet[3]),spec:fleet[3],curve:pathCurve([[592,-237.2],[473.1,-181.9],[397.6,-146.8]]),enabled:false};
-  scene.add(lead.group);
+  const lead=roadCar(fleet[3],pathCurve([[592,-237.2],[473.1,-181.9],[397.6,-146.8]]),0);
+  lead.enabled=false;
   traffic.push(lead);
   for(const entry of traffic){
     entry.target={};
@@ -262,7 +265,9 @@ export function makeActivity(scene, data, software, envMap, selected) {
         const {x,z,yaw}=entry.pose || entry.target;
         group.position.set(x,.21,z);
         group.rotation.y=yaw;
-        group.visible=group.position.distanceToSquared(camera.position)<vehicleRange;
+        const distanceSq=group.position.distanceToSquared(camera.position);
+        group.visible=distanceSq<vehicleRange;
+        if(group.visible)updateModel(entry,Math.sqrt(distanceSq),dt);
       }
       const elapsed = t - eventStart;
       sails.forEach((group, i) => {

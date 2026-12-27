@@ -1578,7 +1578,7 @@ async function init() {
   orbit.addEventListener('start', () => { travel = null; });
   const surfaces = await loadSurfaces(renderer, backend);
   world = makeWorld(scene, data, surfaces, backend);
-  activity = makeActivity(scene, data, backend === 'software', world.envMap, chosen);
+  activity = makeActivity(scene, data, backend === 'software', world.envMap);
   setupGarage(activity.makeCar, audio, () => chosen, () => { keys.clear(); pointer=null; }, (spec,route) => {
     if (spec!==chosen) {
       chosen=spec;

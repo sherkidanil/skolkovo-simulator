@@ -1,3 +1,7 @@
+The traffic/ files are reduced copies of the corresponding eight models below.
+Their original credits and licenses apply. Meshes were simplified and textures
+resized and converted to WebP with gltfpack 1.3 for distant vehicles.
+
 BMW X5 (2018, G05) — BMW Car IT, digital-car-3d
 https://github.com/bmwcarit/digital-car-3d
 Assembled and mirrored components, positioned wheels and steering wheel,

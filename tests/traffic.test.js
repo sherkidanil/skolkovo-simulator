@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../public/data/skolkovo.json' with {type:'json'};
 import { makeActivity } from '../src/activity.js';
-import { carSpec } from '../src/fleet.js';
+import { carSpec, fleet } from '../src/fleet.js';
 import { newCar } from '../src/driving.js';
 import { initPhysics, vehiclePhysics } from '../src/physics.js';
 import { boulevardRoute, cruiseController } from '../src/boulevard.js';
@@ -71,7 +71,7 @@ test('changing density, spawning inside traffic and leaving range produce no gho
 });
 
 test('traffic start on the actual boulevard reaches the moving MINI and transfers speed',()=>{
-  const activity=makeActivity({add(){}},data,true,null,carSpec('x5'));
+  const activity=makeActivity({add(){}},data,true,null);
   const start=activity.trafficStart(),car=newCar(carSpec('x5'));
   car.yaw=start.yaw;
   activity.startTraffic();
@@ -103,4 +103,12 @@ test('cruise brakes for a slower vehicle ahead but leaves the adjacent lane alon
   target.x+=3*Math.cos(car.yaw);
   target.z-=3*Math.sin(car.yaw);
   assert.ok(control({x,z},car,traffic).throttle);
+});
+
+test('boulevard and convoy use the same vehicle specs as the garage',()=>{
+  for(const software of [true,false]){
+    const {traffic}=makeActivity({add(){}},data,software,null);
+    assert.ok(traffic.every(entry=>fleet.includes(entry.spec)));
+    assert.deepEqual(new Set(traffic.filter(entry=>entry.boulevard).map(entry=>entry.spec)),new Set(fleet));
+  }
 });

@@ -241,6 +241,12 @@ function build(spec,envMap,simple) {
     const lamp=new T.Mesh(new T.BoxGeometry(.174,.054,.04),blink);
     lamp.name='blink';lamp.visible=false;lamp.position.set(side*(mini?.575:.669),suv?.577:mini?.71:.795,L+.076);group.add(lamp);
   }
+  group.add(contactShadow(spec));
+  return group;
+}
+
+function contactShadow({width,length,id,proxy}){
+  const suv=(proxy || id)==='g500';
   const shadowMaterial=new T.MeshBasicMaterial({color:'#0a0b0f',transparent:true,opacity:.76,depthWrite:false});
   shadowMaterial.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec2 st;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nst=uv;');
@@ -249,39 +255,52 @@ function build(spec,envMap,simple) {
       diffuseColor.a*=1.-smoothstep(.59,1.,pow(pow(v.x,4.)+pow(v.y,4.),.25));
     `);
   };
-  const contact=new T.Mesh(new T.PlaneGeometry(width*1.38,L*2.45),shadowMaterial);
+  const contact=new T.Mesh(new T.PlaneGeometry(width*1.38,(length-(suv?.29:0))*1.225),shadowMaterial);
   contact.name='shadow';
-  contact.rotation.x=-Math.PI/2;contact.position.y=.042;group.add(contact);
-  return group;
+  contact.rotation.x=-Math.PI/2;contact.position.y=.042;
+  return contact;
 }
 
-export function createFleet(envMap,simple,details=false) {
-  const models=new Map(), assets=new Map();
+// One decoded template per model and level of detail, shared with the garage.
+export function carLibrary(envMap){
+  const cache=new Map();
+  return (spec,compact=false)=>{
+    const key=compact?'traffic/'+spec.id:spec.id;
+    if(!cache.has(key)){
+      const load=import('./car-assets.js').then(m=>m.loadCar(spec,envMap,compact)).catch(error=>{
+        console.warn('Vehicle model unavailable',key,error);
+        cache.delete(key);
+        return null;
+      });
+      cache.set(key,load);
+    }
+    return cache.get(key);
+  };
+}
+
+export function createFleet(envMap,simple,loadAsset) {
+  const models=new Map();
   return (spec=fleet[0])=>{
     if(!models.has(spec.id))models.set(spec.id,build(spec,envMap,simple));
     const group=models.get(spec.id).clone();
     group.userData.blinkers=group.children.filter(m=>m.name==='blink');
     group.userData.wheels=group.children.filter(m=>['front','rear'].includes(m.name));
-    if(details && spec.author) {
-      if(!assets.has(spec.id)) {
-        const load=import('./car-assets.js').then(m=>m.loadCar(spec,envMap)).catch(error=>{
-          console.warn('Vehicle model unavailable',spec.id,error);
-          assets.delete(spec.id);
-          return null;
-        });
-        assets.set(spec.id,load);
-      }
-      group.userData.ready=assets.get(spec.id).then(asset=>{
+    if(loadAsset && spec.author) {
+      group.userData.ready=loadAsset(spec).then(asset=>{
         if(!asset)return false;
         group.userData.body=asset;
         const shadow=group.getObjectByName('shadow');
         group.clear().add(shadow,...group.userData.blinkers,...asset.clone().children.slice());
         group.userData.wheels=group.children.filter(m=>m.name==='front'||m.name==='rear');
-        const brakes=new Set();
+        const brakes=new Map();
         group.traverse(mesh=>{
-          if(['brake','Meshesredlight1Mtl'].includes(mesh.material?.name))brakes.add(mesh.material);
+          const mat=mesh.material;
+          if(!['brake','Meshesredlight1Mtl'].includes(mat?.name))return;
+          // Only this driver's brake lights change when the pedal is pressed.
+          if(!brakes.has(mat))brakes.set(mat,mat.clone());
+          mesh.material=brakes.get(mat);
         });
-        group.userData.brakes=[...brakes];
+        group.userData.brakes=[...brakes.values()];
         for(const lamp of group.userData.blinkers) {
           lamp.position.y=({m3:.87,mini:.745,x5:1.09,classic:.56,g500:.57,'911':.81,f80:.872,m4:.88})[spec.id];
           lamp.position.z=spec.length/2-.08;
@@ -290,5 +309,62 @@ export function createFleet(envMap,simple,details=false) {
       });
     }
     return group;
+  };
+}
+
+// Keep the physics transform on the parent when a higher resolution model arrives.
+export function trafficModels(loadAsset,software){
+  const shadows=new Map();
+  const fallback=createFleet(null,true);
+  const near=software?16:42;
+  function request(entry,level){
+    if(entry[level]!==undefined)return;
+    entry[level]=null;
+    loadAsset(entry.spec,level==='compact').then(asset=>{
+      if(!asset){
+        if(level==='compact')entry.compact=fallback(entry.spec);
+        return;
+      }
+      const model=asset.clone();
+      model.userData.wheels=model.children.filter(node=>node.name==='front'||node.name==='rear');
+      entry[level]=model;
+    });
+  }
+  return (entry,distance,dt)=>{
+    const {group,spec,target,pose}=entry;
+    const p=pose || target;
+    const prev=entry.lastPose;
+    const dx=prev?p.x-prev.x:0, dz=prev?p.z-prev.z:0;
+    const moving=prev && Math.hypot(dx,dz)<4;
+    if(moving){
+      const travel=-dx*Math.sin(p.yaw)-dz*Math.cos(p.yaw);
+      entry.spin=(entry.spin-travel/spec.radius)%(2*Math.PI);
+      const angle=p.yaw-prev.yaw;
+      const steer=Math.atan(spec.base*Math.sin(angle)/Math.max(.05,Math.abs(travel)));
+      entry.steer+= (T.MathUtils.clamp(steer,-spec.wheel,spec.wheel)-entry.steer)*(1-Math.exp(-dt*9));
+    }else{
+      entry.spin=entry.steer=0;
+    }
+    entry.lastPose ??= {};
+    Object.assign(entry.lastPose,{x:p.x,z:p.z,yaw:p.yaw});
+    request(entry,'compact');
+    if(distance<near+10)request(entry,'full');
+    const limit=near+(entry.model===entry.full?6:0);
+    let model=distance<limit && entry.full || entry.compact;
+    if(!model && distance<16){
+      // Never let a slow or failed request leave an invisible obstacle.
+      model=entry.full || (entry.placeholder ??= fallback(spec));
+    }
+    if(!model)return;
+    if(model!==entry.model){
+      if(!shadows.has(spec.id))shadows.set(spec.id,contactShadow(spec));
+      group.clear().add(model);
+      if(!model.getObjectByName('shadow'))group.add(shadows.get(spec.id).clone());
+      entry.model=model;
+      entry.placeholder=null;
+    }
+    for(const wheel of model.userData.wheels){
+      wheel.rotation.set(entry.spin,wheel.name==='front'?entry.steer:0,0,'YXZ');
+    }
   };
 }
