@@ -1,0 +1,62 @@
+Записи двигателей • Сколково
+Фрагменты обработаны для игры. Применены фильтрация, выравнивание громкости и высоты тона, склейка для циклического воспроизведения. Формат WAV, моно, 24 кГц.
+
+m3 — BMW M3 (G80) Competition with Fi Exhaust - engine and exhaust sound (YouTube qv a5bJeFPg).opus
+FiExhaust (YouTube)
+YouTube: BMW M3 G80 Competition with M Power Sound w/ Fi EXHAUST Catback X Howl Motors
+https://commons.wikimedia.org/wiki/File:BMW_M3_(G80)_Competition_with_Fi_Exhaust_-_engine_and_exhaust_sound_(YouTube_qv_a5bJeFPg).opus
+CC BY 3.0 • https://creativecommons.org/licenses/by/3.0/
+m3-idle.wav • 70.95–71.31 с
+m3-load.wav • 77.35–78.87 с
+
+x5 — BMW X5 G05 with Fi Exhaust - engine and exhaust sound (YouTube R7X5hAr7p6U).opus
+FiExhaust (YouTube)
+YouTube: BMW X5 G05 X5 xDrive 40i SUV X 121dB with Fi EXHAUST Valves Open
+https://commons.wikimedia.org/wiki/File:BMW_X5_G05_with_Fi_Exhaust_-_engine_and_exhaust_sound_(YouTube_R7X5hAr7p6U).opus
+CC BY 3.0 • https://creativecommons.org/licenses/by/3.0/
+x5-idle.wav • 3.4–5.55 с
+x5-load.wav • 56.9–57.66 с
+
+m4 — BMW M4 Competition - engine and exhaust sound (YouTube cURoZmhp53c).opus
+LA VLOGS (YouTube)
+YouTube: BMW M4 Competition 450hp Acceleration 0 297 km h Launch Control
+https://commons.wikimedia.org/wiki/File:BMW_M4_Competition_-_engine_and_exhaust_sound_(YouTube_cURoZmhp53c).opus
+CC BY 3.0 • https://creativecommons.org/licenses/by/3.0/
+m4-idle.wav • 3.03–4.8 с
+m4-load.wav • 8.25–9.6 с
+
+f80 — BMW M3 with Fi Exhaust - engine and exhaust sound (YouTube ORJ68Rs1OSI).opus
+FiExhaust (YouTube)
+YouTube: True Sporty Nature: M Car Sound for BMW G80 M3 w/ Valvetronic Fi EXHAUST X @svbimmer
+https://commons.wikimedia.org/wiki/File:BMW_M3_with_Fi_Exhaust_-_engine_and_exhaust_sound_(YouTube_ORJ68Rs1OSI).opus
+CC BY 3.0 • https://creativecommons.org/licenses/by/3.0/
+f80-idle.wav • 27.86–28.31 с
+f80-load.wav • 54.38–56.28 с
+
+911 — Porsche Carrera GTS with Fi Exhaust - engine and exhaust sound (YouTube RUVZVTWJZQE).opus
+FiExhaust (YouTube)
+YouTube: Porsche 911 992 Carrera GTS w/ Valvetronic Fi EXHAUST Muffler X PEGASUS AUTOWORKS
+https://commons.wikimedia.org/wiki/File:Porsche_Carrera_GTS_with_Fi_Exhaust_-_engine_and_exhaust_sound_(YouTube_RUVZVTWJZQE).opus
+CC BY 3.0 • https://creativecommons.org/licenses/by/3.0/
+911-idle.wav • 9.82–11.66 с
+911-load.wav • 39.44–40.33 с
+
+g500 — Mercedes-Benz G63 - engine and exhaust sound (YouTube gQpcuxAI 6U).opus
+DEXi (YouTube)
+YouTube: Mercedes g63 AMG *BRUTAL SOUND* HD
+https://commons.wikimedia.org/wiki/File:Mercedes-Benz_G63_-_engine_and_exhaust_sound_(YouTube_gQpcuxAI_6U).opus
+CC BY 3.0 • https://creativecommons.org/licenses/by/3.0/
+g500-idle.wav • 45–46.9 с
+g500-load.wav • 61.22–62.4 с
+
+classic — Mini Cooper 1976 • Dokuta_Gerovv
+https://freesound.org/people/Dokuta_Gerovv/sounds/686742/
+CC0 • https://creativecommons.org/publicdomain/zero/1.0/
+classic-idle.wav • 11–13.6 с
+classic-load.wav • 25.72–26.32 с
+
+mini — Mini Cooper S 2019 • TheLittleCrow
+https://freesound.org/people/TheLittleCrow/sounds/669618/
+CC0 • https://creativecommons.org/publicdomain/zero/1.0/
+mini-idle.wav • 55.4–58 с
+mini-load.wav • 78.1–79.62 с

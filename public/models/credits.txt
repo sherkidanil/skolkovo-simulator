@@ -1,0 +1,63 @@
+BMW X5 (2018, G05) — BMW Car IT, digital-car-3d
+https://github.com/bmwcarit/digital-car-3d
+Assembled and mirrored components, positioned wheels and steering wheel,
+rescaled, substituted PBR materials and simplified geometry.
+
+BMW M4 Competition M Package — 𝙎𝙍𝙏 𝙋𝙚𝙧𝙛𝙤𝙧𝙢𝙖𝙣𝙘𝙚™
+https://sketchfab.com/TheRealSRT
+https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b
+Full model retrieved via https://github.com/lukaizj/car-mod-saas/blob/main/public/models/ATTRIBUTION.md
+
+BMW M3 G80 2025 — Drifter Models✨ (Golden-Models)
+https://sketchfab.com/3d-models/bmw-m3-g80-2025-bb30c32dc0624ca89bd865aed5214ca3
+Retrieved via https://github.com/JorgeF123/3D-Garage
+
+BMW M3 Sedan topaz blue car — stefrolland
+https://sketchfab.com/3d-models/bmw-m3-sedan-topaz-blue-car-981462d1149b48628fc3d8d993a3f959
+
+Porsche 911 C4S 2020 Aerokit — JK3Dstudios (JK3Dstudio)
+https://sketchfab.com/3d-models/porsche-911-c4s-2020-aerokit-ee69c474a1cc4085944cde4cb7ae87db
+
+Mercedes-Benz G500 (2018) — arttujulin
+https://sketchfab.com/3d-models/mercedes-benz-g500-2018-40570e04d85642c886b0ff64ca9b44dd
+Photogrammetric exterior only. The interior is independently modelled.
+
+Mini Cooper S — kowalski_30
+https://sketchfab.com/3d-models/mini-cooper-s-f4eaecb588254bfabf295fedfdf01775
+
+The four preceding Sketchfab models were retrieved from the Objaverse distribution.
+https://huggingface.co/datasets/allenai/objaverse
+Changes to the Sketchfab models include metric normalization, wheel and steering
+separation where applicable, PBR material and texture changes, simplification
+and cockpit instruments. All eight vehicles use meshopt compression via gltfpack.
+
+The seven models above are licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+Full license text supplied in CC-BY-4.0.txt.
+
+MINI Cooper — Natashaaak, Mini Cooper 3D Viewer
+https://github.com/Natashaaak/mini-viewer
+Repainted, scaled, separated wheels, adjusted materials and simplified the
+exterior to approximate the F56. Interior separately built for this project.
+
+MIT License
+
+Copyright (c) Natashaaak
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

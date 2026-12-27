@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.playwright-mcp/
+.DS_Store
+.env
+.env.*
+skolkovo.osm
+__pycache__/

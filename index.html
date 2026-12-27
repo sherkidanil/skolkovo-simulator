@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f6ef">
+  <meta name="description" content="Интерактивная 3D-прогулка по Инновационному центру Сколково.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%23284938%27/%3E%3Cpath d=%27M20 8 31 14v12l-11 6-11-6V14l11-6Zm-11 6 11 6 11-6M20 20v12%27 fill=%27none%27 stroke=%27%23e1ebd9%27 stroke-width=%272%27/%3E%3C/svg%3E">
+  <title>Сколково · Интерактивная карта</title>
+</head>
+<body>
+  <main class="app" id="app">
+    <section class="viewport" id="viewport" aria-label="Интерактивная карта Сколково">
+      <div id="scene" tabindex="0" aria-label="Навигация по 3D-сцене"></div>
+      <canvas id="map" aria-label="Двухмерная карта, нажатие переносит в выбранную точку" tabindex="0" hidden></canvas>
+      <div class="weather-fx" id="weather-fx" aria-hidden="true"><canvas id="particles"></canvas></div>
+      <div id="pins" class="pins"></div>
+      <div id="welcome" hidden>
+        <div class="welcome-content">
+          <div class="overline">Инновационный центр</div>
+          <h1>Сколково</h1>
+          <div class="starts">
+            <button id="start-car">За руль <span>↗</span></button>
+            <button id="start-walk">Пешком</button>
+            <button id="start-tour">Экскурсия</button>
+            <button id="start-cinema">Кино</button>
+          </div>
+          <button id="start-campus">Въехать в Сколтех</button>
+          <button id="start-garage">Гараж</button>
+          <button id="start-view">Обзор с высоты</button>
+        </div>
+      </div>
+      <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+      <div class="toolbar" id="toolbar">
+        <div class="search-area" id="sidebar">
+          <label class="search" id="search-wrap"><span data-icon="search"></span><input id="search" type="search" placeholder="Место или адрес" aria-label="Место или адрес" autocomplete="off" aria-controls="places"><kbd>/</kbd></label>
+          <div class="sidebar-content">
+            <div class="list-heading"><h2>Места</h2><span id="result-count"></span></div>
+            <div class="places" id="places"></div>
+          </div>
+        </div>
+        <div class="quick-scroll">
+          <div class="segmented" aria-label="Передвижение">
+            <button id="walk" data-mode="walk">Пешком</button>
+            <button id="drive" data-mode="car">Машина</button>
+            <button data-mode="boat">Катер</button>
+            <button data-mode="fly">Полёт</button>
+            <button data-mode="roof">Крыша</button>
+            <button data-mode="wing">Параплан</button>
+            <button id="overview">Обзор</button>
+          </div>
+          <div class="segmented">
+            <button id="time-pick">Закат</button>
+            <button id="weather-pick">Ясно</button>
+            <button id="event-pick">События</button>
+          </div>
+          <div class="segmented">
+            <button id="tour">Экскурсия</button>
+            <button id="cinema">Кино</button>
+            <button id="snapshot">Снимок</button>
+            <button id="map-toggle" title="Карта (M)">Карта</button>
+          </div>
+        </div>
+        <div class="toolbar-actions">
+          <button class="ui-button" id="audio" type="button" aria-label="Выключить звук" title="Звук" data-icon="sound" aria-pressed="true"></button>
+          <button class="ui-button" id="more" type="button" aria-label="Режимы и настройки" title="Режимы и настройки (O)" aria-expanded="false" data-icon="sliders"></button>
+        </div>
+      </div>
+      <div id="choices" hidden></div>
+      <div class="map-tools"><span>Нажмите на карту для перехода</span><button id="close-map">Закрыть ×</button></div>
+      <button id="garage-open" hidden title="Выбрать автомобиль (B)"></button>
+      <div class="car-buttons" id="car-buttons" hidden>
+        <button data-car="q" aria-label="Левый поворотник">←</button>
+        <button data-car="e" aria-label="Правый поворотник">→</button>
+        <button data-car="v">Камера</button><button data-car="z">Выйти</button>
+      </div>
+      <button class="ui-button clean-exit" id="clean-exit" aria-label="Показать интерфейс" title="Показать интерфейс (H)" data-icon="layers" hidden></button>
+      <button class="compass" id="north" title="Повернуть на север" aria-label="Повернуть на север"><span>С</span><svg viewBox="0 0 23 28" aria-hidden="true"><path d="m11.5 1 8.1 23-8.1-5.4L3.4 24Z" fill="#d7954b"/><path d="M11.5 1v17.6L3.4 24Z" fill="#344841"/></svg></button>
+      <section class="popup" id="menu" aria-label="Режимы и настройки" hidden>
+        <header><h2>Режимы и настройки</h2><button id="menu-close" class="plain-icon" aria-label="Закрыть" data-icon="x"></button></header>
+        <div id="menu-content"></div>
+      </section>
+      <div class="zoom-group" id="zoom">
+        <button class="ui-button" type="button" id="zoom-in" aria-label="Приблизить" title="Приблизить" data-icon="plus"></button>
+        <button class="ui-button" type="button" id="zoom-out" aria-label="Отдалить" title="Отдалить" data-icon="minus"></button>
+        <button class="ui-button" type="button" id="reset" aria-label="Вся территория" title="Вся территория" data-icon="locate"></button>
+      </div>
+      <div class="map-info"><div class="scale" id="scale"><i></i><span>100 м</span></div><span id="coordinates"></span></div>
+      <div class="location-card" id="location-card">
+        <div class="location-icon" id="location-icon" data-icon="pin"></div>
+        <div><p id="location-type"></p><h2 id="location-name"></h2><p id="location-note"></p></div>
+        <button class="location-action" id="location-action" aria-label="Начать прогулку здесь" title="Начать прогулку здесь" data-icon="arrow"></button>
+      </div>
+      <div class="walk-position" id="walk-position" hidden><span></span><strong></strong><small></small></div>
+      <div class="photo-guide" id="photo-guide" hidden></div>
+      <div class="walk-help" id="walk-help" hidden>WASD — движение · мышь — обзор</div>
+      <div class="mobile-controls" id="mobile-controls" hidden>
+        <div class="dpad"><button data-key="w" aria-label="Вперёд">↑</button><button data-key="a" aria-label="Влево">←</button><button data-key="s" aria-label="Назад">↓</button><button data-key="d" aria-label="Вправо">→</button></div>
+        <div class="mobile-actions"><button data-key="shift" aria-label="Ускориться или спуститься">−</button><button data-key=" " aria-label="Прыгнуть или подняться">+</button><button id="mobile-action" aria-label="Действие" data-icon="bolt"></button></div>
+      </div>
+      <section class="session-bar" id="session-bar" aria-label="Воспроизведение" hidden></section>
+      <section class="photo-bar" id="photo-bar" aria-label="Фоторежим" hidden></section>
+      <div class="toast" id="toast" role="status" hidden></div>
+      <div class="load" id="load" role="status"><b>Загружаем Сколково</b><span>Собираем здания и дороги</span></div>
+    </section>
+  </main>
+  <dialog id="garage" aria-labelledby="garage-title">
+    <header><h2 id="garage-title">Гараж</h2><button id="garage-close" aria-label="Закрыть">×</button></header>
+    <div class="showroom" id="showroom" aria-label="Обзор автомобиля">
+      <a id="car-credit" href="./models/credits.txt" target="_blank" rel="noopener" hidden></a>
+      <button id="garage-rotate" aria-label="Повернуть машину">↻</button>
+    </div>
+    <div id="car-list" aria-label="Выбор модели"></div>
+    <div id="engine-preview">
+      <button id="listen" type="button">▶ Слушать мотор</button>
+      <a id="engine-credit" href="./audio/credits.txt" target="_blank" rel="noopener"></a>
+    </div>
+    <footer><div id="car-specs"></div><button id="join-route">Автопрогулка</button><button id="take-car">За руль ↗</button></footer>
+  </dialog>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
